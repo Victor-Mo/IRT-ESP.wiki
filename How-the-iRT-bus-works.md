@@ -29,7 +29,7 @@ Below an example of a full frame of raw data:
 (`73 73 52 52 25 25 43 43`) This is a 8 bytes message from the thermostat to the boiler without a reply. It is followed by two similar messages: (`78 78 01 01 FF FF AD AD`) (`01 01 51 51 F6 F6 50 50`).
 
 # Decoded telegrams
-The first step is in the software is to check for errors. Each byte most have an echo or inverse value. It is decoded as 4 telegrams:
+The first step is in the software is to check for errors. Each byte must have an echo or inverse value. The example message is decoded as 4 telegrams:
 
 ```
 90 C3 79 F2 CF
