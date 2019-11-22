@@ -1,80 +1,39 @@
-The iRT bus seems to be build for supporting multiple devices, but is very sensitive to to much load on the bus. The boiler provides (without load) +/- 12 volt to the bus. When a theromostat is connected this drops to +/- 7 volts. A 'Nefit Moduline IV' draws around 15 mA. This seems to be the maximum the iRT bus can provide.
+The iRT bus seems to be build for supporting multiple devices, but is very sensitive to to much load on the bus. The boiler provides (without load) +/- 12 volt to the bus. When a thermostat is connected this drops to +/- 7 volts. A 'Nefit Moduline IV' draws around 15 mA. This seems to be the maximum the iRT bus can provide.
 
-Effgectivly the bus can only be used for two devices; the boiler and theromostat.
+Effectively the bus can only be used for two devices; the boiler and thermostat.
 
-### Signaling
-On top of the power provided by the boiler a RS232 serial signals is put. 
+# Signaling
+On top of the power provided by the boiler a RS232 serial signals is put. The mark state (1) is a low level and the space state (0) is a high level. The picture below shows a picture of the signaling. Signal A (bottom) show the signal after the DC component has been removed. Signal B (top) shows the signal after detection. 
 
 ![Start signal](break_and_start.png)
 
+The signal is a 4800 baud, 8N1 (8 bytes, no parity, 1 stop bit) signal.
 
+# Bus polling
+The boiler is master of the bus. The boilers sends a break (11 zero bits). This indicates the previous frame has ended and a new frame is starting. The boiler then sends a single byte, addressing a device (0x01 - 0x03). The thermostat is address 0x01. 
 
-Packages are streamed to the iRT "bus" from any other compatible connected device via serial TTL transmission using protocol 4800 baud, 8N1 (8 bytes, no parity, 1 stop bit). Each package is terminated with a break signal `<BRK>`, a 11-bit long low signal of zeros.
+If the thermostat wants to transmit anything. It replies the the boiler with its address (0x01). If the boiler accepts it replies with the inverse address (0xFE). The start of a transmission looks like: `BRK 0x01 0x01 0xFE` (The above picture only shows `BRK 0x01 0x01`)
 
-A package can be a single byte (see Polling below) or a string of 6 or more bytes making up an actual data telegram. A telegram for the EMS 1.0 is always in the format:
+# Error checking
+Each byte the thermostat sends to the boiler is echoed by the boiler. If the boiler sends data it sends it twice, the byte to send followed by the inverse of that byte.
 
-``[src] [dest] [type] [offset] [data] [crc] <BRK>``
+# Example message
+Below an example of a full frame of raw data:
+```
+01 01 FE 90 90 C3 C3 79 79 F2 F2 CF 30 73 73 52 52 25 25 43 43 78 78 01 01 FF FF AD AD 01 01 51 51 F6 F6 50 50
+```
+(`01 01 FE`) The first 0x01 is the bus master poll of the boiler. Followed by the 0x01 of the thermostat indicating it wants to transmit. The boiler then sends 0xFE accepting the transfer.
 
-The first 4 bytes is referenced as the *header* in this document.
+(`90 90 C3 C3 79 79 F2 F2 CF 30`) The first 8 bytes are the bytes the thermostat is sending and the boiler is echoing. The last two bytes are send by the boiler. It sends 0xCF and then the inverse of that 0x30.
 
-### EMS IDs
+(`73 73 52 52 25 25 43 43`) This is a 8 bytes message from the thermostat to the boiler without a reply. It is followed by two similar messages: (`78 78 01 01 FF FF AD AD`) (`01 01 51 51 F6 F6 50 50`).
 
-Each device has a unique ID.
+# Decoded telegrams
+The first step is in the software is to check for errors. Each byte most have an echo or inverse value. It is decoded as 4 telegrams:
 
-In this example a UBA boiler has an ID of 0x08 (such as a MC10) and also referred to as the Bus Master.
-
-The circuit acts as a service key and thus uses an ID 0x0B. This ID is reserved for special devices intended for service engineers.
-
-### EMS Polling
-
-The bus master (boiler) sends out a poll request every second by sending out a sequential list of all possible IDs as a single byte followed by the break signal. The ID always has its high 8th bit (MSB) set so in the code we're looking for 1 byte messages matching the format `[dest|0x80] <BRK>`.
-
-Any connected device can respond to a Polling request with an acknowledgement by sending back a single byte with its own ID. In our case we would listen for a `[0x8B] <BRK>` (meaning us) and then send back `[0x0B] <BRK>` to say we're alive and ready.
-
-Polling is also the trigger to start transmitting any packages queued for sending. It must be done within 200ms or the bus master will time out.
-
-### EMS Broadcasting
-
-When a device is broadcasting to everyone there is no specific destination needed. `[dest]` is always 0x00.
-
-The tables below shows which types are broadcasted regularly by the boiler (in this case ID 0x08) and thermostat (ID 0x17). The **data length** is excluding the 4 byte header and CRC and the **Name** references those in the German [ems wiki](https://emswiki.thefischer.net/doku.php?id=wiki:ems:telegramme).
-
-| Source (ID)   | Type ID | Name                | Description                            | Data length | Frequency  |
-| ------------- | ------- | ------------------- | -------------------------------------- | ----------- | ---------- |
-| Boiler (0x08) | 0x34    | UBAMonitorWWMessage | warm water temperature                 | 19 bytes    | 10 seconds |
-| Boiler (0x08) | 0x18    | UBAMonitorFast      | boiler temps, power, gas/pump switches | 25 bytes    | 10 seconds |
-| Boiler (0x08) | 0x19    | UBAMonitorSlow      | boiler temp and timings                | 22 bytes    | 60 seconds |
-| Boiler (0x08) | 0x1C    | UBAWartungsmelding  | maintenance messages                   | 27 bytes    | 60 seconds |
-| Boiler (0x08) | 0x2A    | n/a                 | status, specific to boiler type        | 21 bytes    | 10 seconds |
-| Boiler (0x08) | 0x07    | n/a                 | ?                                      | 21 bytes    | 30 seconds |
-
-| Source (ID)       | Type ID | Name              | Description                                         | Frequency  |
-| ----------------- | ------- | ----------------- | --------------------------------------------------- | ---------- |
-| Thermostat (0x17) | 0x06    | RCTime            | returns time and date on the thermostat             | 60 seconds |
-| Thermostat (0x17) | 0x91    | RC30StatusMessage | returns current and set temperatures                | 60 seconds |
-| Thermostat (0x17) | 0xA3    | RCTempMessage     | returns temp values from external (outdoor) sensors | 60 seconds |
-
-Refer to the code in `ems.cpp` for further explanation on how to parse these message types and also reference the EMS Wiki.
-
-### EMS Reading and Writing
-
-Telegrams can only be sent after the Master (boiler) sends a poll to the receiving device. The response can be a read command to request data or a write command to send data. At the end of the transmission a poll response is sent from the client (`<ID> <BRK>`) to say we're all done and free up the bus for other clients.
-
-When executing a request to read data the `[src]` is our device `(0x0B)` and the `[dest]` must have has it's MSB (8th bit) set. Say we were requesting data from the thermostat we would use `[dest] = 0x97` since RC20 has an ID of 0x17.
-
-Following a write request, the `[dest]` doesn't have the 8th bit set and after this write request the destination device will send either a single byte 0x01 for success or 0x04 for failure.
-
-Every telegram sent is echo'd back to Rx, along the same Bus used for all Rx/Tx transmissions.
-
-### Special EMS Types
-
-`ems.cpp` defines callback functions that handle all the broadcast types listed above (e.g. 0x34, 0x18, 0x19 etc) plus these extra types:
-
-| Source (ID)   | Type ID | Name                          | Description                              |
-| ------------- | ------- | ----------------------------- | ---------------------------------------- |
-| Boiler (0x08) | 0x33    | UBAParameterWW                | reads selected & desired warm water temp |
-| Boiler (0x08) | 0x14    | UBATotalUptimeMessage         |                                          |
-| Boiler (0x08) | 0x15    | UBAMaintenanceSettingsMessage |                                          |
-| Boiler (0x08) | 0x16    | UBAParametersMessage          |                                          |
-
-In `ems.cpp` you can add scheduled calls to specific EMS types in the functions         `ems_getThermostatValues()` and `ems_getBoilerValues()`.
+```
+90 C3 79 F2 CF
+73 52 25 43
+78 01 FF AD
+01 51 F6 50
+```
