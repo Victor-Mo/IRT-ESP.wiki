@@ -111,6 +111,31 @@ Example:
 | 1-3 | not used | |
 | 4 | unknown | |
 
+# Telegram Type : 0x86 (Get)
+
+Burner max power setting. This message reports the setting on the UBA of the max power setting (1-10).
+
+Example:
+```
+86 C3 79 E4 E9
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0x86) | |
+| 1-3 | not used | |
+| 4 | max  burner | Reports the maximum burner power setting (1-10)|
+
+I did some measurements on my boiler, below the results:
+
+|setting on<br>boiler|value in telegram|
+|-|-|
+|1|0x16|
+|3|0x40|
+|5|0x75|
+|7|0x9B|
+|10|0xE9|
+
 # Telegram Type : 0x8A (Get)
 
 Reports the temperature of the external temperature sensor of the boiler.
@@ -132,7 +157,7 @@ I do not have an extremal temperate sensor. I have but in two separate resistor:
 
 # Telegram Type : 0x90 (Get)
 
-Maximum heating water temperate. This is the value of the knob on the boiler controlling the maximum water temperature.
+Maximum heating water temperate. This is the value of the knob on the boiler controlling the maximum (heating)water temperature.
 
 Example:
 ```
@@ -144,6 +169,17 @@ Example:
 | 0 | type (0x90) | |
 | 1-3 | not used | |
 | 4 | temperature | Index value of the knob. when set on 40 degrees it reports 0x15, when set to 90 degrees it reports 0xEA. |
+
+I did some measurements on my boiler, below the results:
+
+|setting on<br>boiler|value in telegram|
+|-|-|
+|40|0x15|
+|50|0x35|
+|60|0x6A|
+|70|0x90|
+|80|0xBF|
+|90|0xEA|
 
 # Telegram Type : 0x93 (Get)
 
