@@ -1,4 +1,4 @@
-Message with the high bit (7) low (0x00 - 0x7F) are 'set' messages these are send from the thermostat to the boiler for setting parameters. Messages with the high bit (7) high (0x80-0xFF) are 'get' messages. The thermostat sends these messages to request parameters from the boiler.
+Message with the high bit (7) low (0x00 - 0x7F) are 'set' messages, these are send from the thermostat to the boiler for setting parameters. Messages with the high bit (7) high (0x80-0xFF) are 'get' messages. The thermostat sends these messages to request parameters from the boiler.
 
 # Set messages
 Set messages are always 4 bytes long. The first byte is the telegram type (0x00-0x7f) the second byte is the value to be set, the remaining byte is only used in specific messages. The third byte is the checksum: `TT VV xx CC`
@@ -10,7 +10,7 @@ Get messages are 5 bytes long. The first 4 bytes are send by the thermostat foll
 
 Set maximum water temperature used for heating in Celsius. When the burner is still running (0x07) and the maximum temperature is reached, the burner is switched off but the pump will keep running. The display will show '0y' (max. temperature reached).
 
-Via telegram 0x81 the boiler reports the setting on the boiler.
+(Via telegram 0x81 the boiler reports the maximum water temperature setting on the boiler.)
 
 Example:
 ```
@@ -42,7 +42,7 @@ Example:
 
 # Telegram Type : 0x07 (Set)
 
-Start burner and set burner power. Any value above 0x50 (0x4D) will start the burner. The higher the value the higher the burner power. When set to 0xFF the burner will be set to max power. (Use with caution !)
+Start the burner and set burner power. Any value above 0x50 (0x4D ?) will start the burner. The higher the value the higher the burner power. When set to 0xFF the burner will be set to max power. (Use with caution !)
 
 Example:
 ```
@@ -194,7 +194,7 @@ Example:
 | 3 | checksum | |
 | 4 | temperature | |
 
-I do not have an extremal temperate sensor. I have but in two separate resistor:
+I do not have an external temperate sensor. But I have tested with two resistors:
 0x9A - 15.38kOhm resistor
 0x67 - 6.93kOhm resistor
 
@@ -227,7 +227,7 @@ I did some measurements on my boiler, below the results:
 
 # Telegram Type : 0x93 (Get)
 
-Pump on or off
+Pump status, seems to only report on or off
 
 Example:
 ```
