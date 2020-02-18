@@ -1,10 +1,28 @@
 Message with the high bit (7) low (0x00 - 0x7F) are 'set' messages these are send from the thermostat to the boiler for setting parameters. Messages with the high bit (7) high (0x80-0xFF) are 'get' messages. The thermostat sends these messages to request parameters from the boiler.
 
 # Set messages
-Set messages are always 4 bytes long. The first byte is the telegram type (0x00-0x7f) the second byte is the value to be set, the remaining two bytes are not used: `TT VV xx xx`
+Set messages are always 4 bytes long. The first byte is the telegram type (0x00-0x7f) the second byte is the value to be set, the remaining byte is only used in specific messages. The third byte is the checksum: `TT VV xx CC`
 
 # Get messages
-Get messages are 5 bytes long. The first 4 bytes are send by the thermostat followed by a single response byte from the boiler. The first byte is the telegram type (0x80 - 0xFF) followed by 3 unused bytes, followed by the boilers response: `TT xx xx xx RR`
+Get messages are 5 bytes long. The first 4 bytes are send by the thermostat followed by a single response byte from the boiler. The first byte is the telegram type (0x80 - 0xFF) followed by 2 unused bytes. The third byte is the checksum, followed by the boilers response: `TT xx xx CC RR`
+
+# Telegram Type : 0x01 (Set)
+
+Set maximum water temperature used for heating in Celsius. When the burner is still running (0x07) and the maximum temperature is reached, the burner is switched off but the pump will keep running. The display will show '0y' (max. temperature reached).
+
+Via telegram 0x81 the boiler reports the setting on the boiler.
+
+Example:
+```
+01 1E F6 CE
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0x01) | |
+| 1 | temp | Maximum temperature in Celsius<br>(0x1E = 30 degrees) |
+| 2 | not used | |
+| 3 | checksum | |
 
 # Telegram Type : 0x05 (Set)
 
@@ -19,11 +37,12 @@ Example:
 | - | - | - |
 | 0 | type (0x05) | |
 | 1 | mode | 0x00 warm water production off,<br>0x04 warm water production on |
-| 2-3 | not used | |
+| 2 | not used | |
+| 3 | checksum | |
 
 # Telegram Type : 0x07 (Set)
 
-Request heating water temperature
+Start burner and set burner power. Any value above 0x50 (0x4D) will start the burner. The higher the value the higher the burner power. When set to 0xFF the burner will be set to max power. (Use with caution !)
 
 Example:
 ```
@@ -33,8 +52,9 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x07) | |
-| 1 | temperature | A value request a specific water temperature. The value seems the be an index between 0x00 and 0xFF. It is related to the maximum water temperature setting of Telegram 0x90. This value will never be greater then the maximum value reported by the 0x90 telegram. |
-| 2-3 | not used | |
+| 1 | power | Burner power, index between 0x00 and 0xFF. 0x00 is off, 0xFF is maximum power. |
+| 2 | not used | |
+| 3 | checksum | |
 
 # Telegram Type : 0x73 (Set)
 
@@ -49,7 +69,8 @@ Example:
 | - | - | - |
 | 0 | type (0x73) | |
 | 1 | unknown | |
-| 2-3 | not used | |
+| 2 | not used | |
+| 3 | checksum | |
 
 # Telegram Type : 0x78 (Set)
 
@@ -64,7 +85,24 @@ Example:
 | - | - | - |
 | 0 | type (0x78) | |
 | 1 | unknown | |
-| 2-3 | not used | |
+| 2 | not used | |
+| 3 | checksum | |
+
+# Telegram Type : 0x81 (Get)
+
+Maximum heating water temperature in Celsius.
+
+Example:
+```
+81 A5 F0 39 35
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0x81) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | temp | Maximum water temperature as set on the boiler. This message seems to only report the value of the boiler setting.|
 
 # Telegram Type : 0x82 (Get)
 
@@ -78,7 +116,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x82) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | status | bit 7: 0x80 - Burner on<br>bit 6: 0x40 - ??<br>bit 5: 0x20 - Warm Water<br>bit 4: 0x10 - 3-way valve (0 - cv / 1 - ww)<br>bit 3: 0x08 - ??<br>bit 2: 0x04 - central heating on<br>bit 1: 0x02 - ?? (seems to be 1 in maintenance mode)<br>bit 0: 0x01 - Warm Water|
 
 # Telegram Type : 0x83 (Get)
@@ -93,7 +132,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x83) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | unknown | |
 
 # Telegram Type : 0x85 (Get)
@@ -108,7 +148,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x85) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | unknown | |
 
 # Telegram Type : 0x86 (Get)
@@ -123,7 +164,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x86) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | max  burner | Reports the maximum burner power setting (1-10)|
 
 I did some measurements on my boiler, below the results:
@@ -148,7 +190,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x8A) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | temperature | |
 
 I do not have an extremal temperate sensor. I have but in two separate resistor:
@@ -167,7 +210,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x90) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | temperature | Index value of the knob. when set on 40 degrees it reports 0x15, when set to 90 degrees it reports 0xEA. |
 
 I did some measurements on my boiler, below the results:
@@ -193,7 +237,8 @@ Example:
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0x93) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | pump | 0x00 - pump running<br>0xFF - pump off|
 
 # Telegram Type : 0xA3 (Get)
@@ -208,12 +253,13 @@ A3 07 D3 CA 53
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0xA3) | |
-| 1-3 | not used | |
+| 1-2 | not used | |
+| 3 | checksum | |
 | 4 | status | bit 7: 0x80 - 0 - normal status, 1 - Fault code<br>bit 6: 0x40 - display code 1<br>bit 5: 0x20 - display code 1<br>bit 4: 0x10 - display code 1<br>bit 3: 0x08 - display code 1<br>bit 2: 0x04 - display code 2<br>bit 1: 0x02 - display code 2<br>bit 0: 0x01 - display code 2|
 
 # Telegram Type : 0xA4 (Get)
 
-Current water temperature in Celsius.
+Current output water temperature in Celsius.
 
 Example:
 ```
@@ -223,6 +269,22 @@ A4 5D 17 42 19
 | pos | description | notes |
 | - | - | - |
 | 0 | type (0xA4) | |
-| 1-3 | not used | |
-| 4 | temperature | water temperature in Celsius|
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | temperature | output water temperature in Celsius|
 
+# Telegram Type : 0xA6 (Get)
+
+Current input / return water temperature in Celsius. Only available in active mode.
+
+Example:
+```
+A6 A5 F0 1E 1D
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0xA6) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | temperature | input / return water temperature in Celsius|
