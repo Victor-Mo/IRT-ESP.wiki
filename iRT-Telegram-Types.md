@@ -24,6 +24,22 @@ Example:
 | 2 | not used | |
 | 3 | checksum | |
 
+# Telegram Type : 0x04 (Set)
+
+? Thermostat informs UBA that temperature is weather controlled ?
+
+Example:
+```
+04 08 E2 A6
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0x04) | |
+| 1 | mode | 0x00 normal control,<br>0x08 weather controlled |
+| 2 | not used | |
+| 3 | checksum | |
+
 # Telegram Type : 0x05 (Set)
 
 Enable or disable warm water
@@ -275,7 +291,7 @@ A4 5D 17 42 19
 
 # Telegram Type : 0xA6 (Get)
 
-Current input / return water temperature in Celsius. Only available in active mode.
+Current input / return water temperature in Celsius. Only available in active mode or Moduline 300.
 
 Example:
 ```
@@ -288,3 +304,67 @@ A6 A5 F0 1E 1D
 | 1-2 | not used | |
 | 3 | checksum | |
 | 4 | temperature | input / return water temperature in Celsius|
+
+# Telegram Type : 0xA8 (Get)
+
+Current warm water temperature in Celsius. Only available in active mode or Moduline 300.
+
+Example:
+```
+A8 A5 F0 10 41
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0xA8) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | temperature | warm water temperature in Celsius|
+
+# Telegram Type : 0xAA (Get)
+
+Seems to count up when the burner is running. Only available in active mode or Moduline 300.
+
+Example:
+```
+AA 52 25 9A 34
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0xAA) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | timer | burner run time|
+
+# Telegram Type : 0xAB (Get)
+
+Number of burner starts. Only available in active mode or Moduline 300.
+
+Example:
+```
+AB 52 25 9B AA
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0xAB) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | count | number of burner starts|
+
+# Telegram Type : 0xAC (Get)
+
+Target water temperature, changes when switching between heating and warm water. Only available in active mode or Moduline 300.
+
+Example:
+```
+AC A5 F0 10 41
+```
+
+| pos | description | notes |
+| - | - | - |
+| 0 | type (0xAC) | |
+| 1-2 | not used | |
+| 3 | checksum | |
+| 4 | temperature | target water temperature in Celsius|
