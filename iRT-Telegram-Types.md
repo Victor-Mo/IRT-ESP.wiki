@@ -210,9 +210,23 @@ Example:
 | 3 | checksum | |
 | 4 | temperature | |
 
-I do not have an external temperate sensor. But I have tested with two resistors:
-0x9A - 15.38kOhm resistor
-0x67 - 6.93kOhm resistor
+I do not have an external temperate sensor. But I have tested with several resistors and got some feedback. It lloks like the outdoor sensor is a standard 'NTC 10k 3950' 
+
+| R Ohm | Raw | Temp &deg;C|
+|-|-|-|
+| 5130 | 0x56 (86) | 41 &deg;C |
+| 6930 | 0x67 (103) | - |
+| 8177 | 0x72 (114) | 30 &deg;C / 31 &deg;C |
+| 10250| 0x80 (128) | 25 &deg;C |
+| 12580 | 0x8D (141) | 20 &deg;C |
+| | 0x89 (137) | 22 &deg;C |
+| | 0x94 (148) | 18 &deg;C |
+| 15360 | 0x9A (154) | 16 &deg;C |
+| 17780 | 0xA2 (162) | 13 &deg;C |
+| 21910 | 0xAF (175) | 8 &deg;C |
+| 22830 | 0xB2 (178) | 7 &deg;C |
+| 47340 | 0xD3 (211) | -7 &deg;C |
+| 68810 | 0xE0 (224) | -16 &deg;C |
 
 # Telegram Type : 0x90 (Get)
 
