@@ -210,7 +210,7 @@ Example:
 | 3 | checksum | |
 | 4 | temperature | |
 
-I do not have an external temperate sensor. But I have tested with several resistors and got some feedback. It lloks like the outdoor sensor is a standard 'NTC 10k 3950' 
+I do not have an external temperate sensor. But I have tested with several resistors and got some feedback. It looks like the outdoor sensor is a standard 'NTC 10k 3950' 
 
 | R Ohm | Raw | Temp &deg;C|
 |-|-|-|
