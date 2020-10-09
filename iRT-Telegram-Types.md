@@ -303,6 +303,22 @@ A4 5D 17 42 19
 | 3 | checksum | |
 | 4 | temperature | output water temperature in Celsius|
 
+The reported temperature in the message and what is displayed on a EcomLine IV is not always the same. Below are the values i have measured. 'raw' is the value in the message and 'temp' is the value displayed on the EcomLine IV.
+
+| raw | temp | raw | temp | raw | temp | raw | temp | raw | temp | raw | temp | raw | temp | raw | temp | raw | temp |
+| - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+| 00 (0x00) |    | 10 (0x0A) |    | 20 (0x14) | 28 | 30 (0x1E) | 36 | 40 (0x28) | 46 | 50 (0x32) | 54 | 60 (0x3C) | 62 | 70 (0x46) | 70 | 80 (0x50) | 80 |
+| 01 (0x01) |    | 11 (0x0B) |    | 21 (0x15) | 29 | 31 (0x1F) | 37 | 41 (0x29) | 46 | 51 (0x33) | 54 | 61 (0x3D) | 62 | 71 (0x47) | 71 | 81 (0x51) | 81 |
+| 02 (0x02) |    | 12 (0x0C) | 13 | 22 (0x16) | 30 | 32 (0x20) | 38 | 42 (0x2A) | 46 | 52 (0x34) | 54 | 62 (0x3E) | 62 | 72 (0x48) | 72 | 82 (0x52) | 82 |
+| 03 (0x03) |    | 13 (0x0D) | 14 | 23 (0x17) | 31 | 33 (0x21) | 39 | 43 (0x2B) | 47 | 53 (0x35) | 55 | 63 (0x3F) | 63 | 73 (0x49) | 73 | 83 (0x53) | 83 |
+| 04 (0x04) |    | 14 (0x0E) |    | 24 (0x18) | 32 | 34 (0x22) | 40 | 44 (0x2C) | 48 | 54 (0x36) | 56 | 64 (0x40) | 64 | 74 (0x4A) | 74 | 84 (0x54) | 84 |
+| 05 (0x05) |    | 15 (0x0F) |    | 25 (0x19) | 33 | 35 (0x23) | 41 | 45 (0x2D) | 49 | 55 (0x37) | 57 | 65 (0x41) | 65 | 75 (0x4B) | 75 | 85 (0x55) | 85 |
+| 06 (0x06) |    | 16 (0x10) |    | 26 (0x1A) | 34 | 36 (0x24) | 42 | 46 (0x2E) | 50 | 56 (0x38) | 58 | 66 (0x42) | 66 | 76 (0x4C) | 76 | 
+| 07 (0x07) |    | 17 (0x11) |    | 27 (0x1B) | 35 | 37 (0x25) | 43 | 47 (0x2F) | 51 | 57 (0x39) | 59 | 67 (0x43) | 67 | 77 (0x4D) | 77 |
+| 08 (0x08) |    | 18 (0x12) |    | 28 (0x1C) | 36 | 38 (0x26) | 44 | 48 (0x30) | 52 | 58 (0x3A) | 60 | 68 (0x44) | 68 | 78 (0x4E) | 78 |
+| 09 (0x09) |    | 19 (0x13) | 27 | 29 (0x1D) | 36 | 39 (0x27) | 45 | 49 (0x31) | 53 | 59 (0x3B) | 61 | 69 (0x45) | 69 | 79 (0x4F) | 79 |
+
+
 # Telegram Type : 0xA6 (Get)
 
 Current input / return water temperature in Celsius. Only available in active mode or Moduline 300.
